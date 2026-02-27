@@ -30,7 +30,7 @@ void Paint::goToPoint(Point point, int speed) {
 }
 void Paint::yCalibration() {
   sens.yCalibr(motors);
-  Point p1 = {motors.getPos().x, 0};
+  Point p1 = { motors.getPos().x, 0 };
   motors.setStart(p1);
 }
 void Paint::drawLine(Point start, Point finish, int speed) {
@@ -71,16 +71,17 @@ void Paint::drawCircle(Point centre, int radius, int speed) {
   motors.goToPoint({ centre.x + radius, centre.y }, speed);
   downBrush();
 
-  int y = 0;
+  float prevX = centre.x + radius;
+  float prevY = centre.y;
 
-  for (int x = radius; x >= -radius; x--) {
-    y = sqrt(radius * radius - x * x);
-    motors.goToPoint({ centre.x + x, centre.y + y }, speed);
-  }
+  for (float theta = 1; theta <= 360; theta += 1) {
+    float newX = centre.x + radius * cos(theta * M_PI / 180.0);
+    float newY = centre.y + radius * sin(theta * M_PI / 180.0);
 
-  for (int x = -radius; x <= radius; x++) {
-    y = -sqrt(radius * radius - x * x);
-    motors.goToPoint({ centre.x + x, centre.y + y }, speed);
+    motors.goToPoint({ newX, newY }, speed);
+
+    prevX = newX;
+    prevY = newY;
   }
 
   upBrush();
@@ -97,9 +98,7 @@ void Paint::drawCircleAng(Point centre, int radius, double startAngle, double an
   downBrush();
 
   for (double angle = startRad; angle <= endRad; angle += 0.02) {
-    int x = centre.x + radius * cos(angle);
-    int y = centre.y + radius * sin(angle);
-    motors.goToPoint({ x, y }, speed);
+    motors.goToPoint({ centre.x + radius * cos(angle), centre.y + radius * sin(angle) }, speed);
   }
 
   upBrush();
@@ -144,9 +143,9 @@ void Paint::drawStar(Point centre, int radius, int points, int speed) {
   int x2 = centre.x + (radius / 2) * cos(startAngle);
   int y2 = centre.y + (radius / 2) * sin(startAngle);
 
-  motors.goToPoint({ x1, y1 }, speed);
-  downBrush();
+
   motors.goToPoint({ x2, y2 }, speed);
+  downBrush();
 
   for (int i = 1; i <= points; i++) {
     double angle = startAngle + i * angleStep;
@@ -173,6 +172,676 @@ void Paint::goingStartPos(int speed) {
   motors.setStart({ 0, 0 });
   motors.goToPoint({ 11, 0 }, 2000);
   motors.setStart({ -need, 0 });
+}
+void Paint::writeText(String string, int lenght, int height, Point posUP, int speed = 3000) {
+  Point startPos = posUP;
+
+  for (int i = 0; i < string.length(); i++) {
+    int x = startPos.x + i * (height + 10);
+    int y = startPos.y;
+
+    switch (string[i]) {
+      case 'A':  //А
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x + (int)(0.5 * height), y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        drawLine({ x + (height / 4), y + lenght / 2 }, { x + height * 3 / 4, y + lenght / 2 }, speed);
+        break;
+
+      case 'B':  //Б
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        upBrush();
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        break;
+
+      case 'V':  //В
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y }, { x, y }, speed);
+        break;
+      case 'G':  //Г
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        upBrush();
+        break;
+      case 'D':  //Д
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x + (int)(0.5 * height), y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        drawLine({ x, y + lenght }, { x + height, y + lenght });
+
+        motors.goToPoint({ x + height, y + lenght });
+        downBrush();
+        motors.goToPoint({ x + height + height / 4, y + lenght });
+        motors.goToPoint({ x + height + height / 4, y + lenght + lenght / 3 });
+        upBrush();
+
+        motors.goToPoint({ x, y + lenght });
+        downBrush();
+        motors.goToPoint({ x - height / 4, y + lenght });
+        motors.goToPoint({ x - height / 4, y + lenght + lenght / 3 });
+        upBrush();
+        break;
+      case 'E':  //E
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        upBrush();
+        drawLine({ x, y + lenght / 2 }, { x + height, y + lenght / 2 }, speed);
+        drawLine({ x, y + lenght }, { x + height, y + lenght }, speed);
+        break;
+      case 'J':  //Ж
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        drawLine({ x, y }, { x + height / 2, y + lenght / 2 }, speed);
+        drawLine({ x + height / 2, y + lenght / 2 }, { x, y + lenght }, speed);
+        drawLine({ x + height, y }, { x + height / 2, y + lenght / 2 }, speed);
+        drawLine({ x + height / 2, y + lenght / 2 }, { x + height, y + lenght }, speed);
+        break;
+      case 'Z':  //З
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y }, { x, y }, speed);
+        break;
+      case 'I':  // И
+        motors.goToPoint({ x, y }, speed);
+        downBrush();
+        motors.goToPoint({ x, y + lenght }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        break;
+      case 'K':  // К
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y + height / 2 }, { x + height, y + lenght }, speed);
+        drawLine({ x, y + height / 2 }, { x + height, y }, speed);
+        break;
+      case 'L':  // Л
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x + (int)(0.5 * height), y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        break;
+      case 'M':  // М
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height / 2, y + lenght / 2 }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        break;
+      case 'N':  // Н
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y + lenght / 2 }, { x + height, y + lenght / 2 }, speed);
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        break;
+      case 'O':  // О
+        drawCircle({ x + height / 2, y + height / 2 }, height / 2, speed);
+        break;
+      case 'P':  // П
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y }, { x + height, y }, speed);
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        break;
+      case 'R':  // Р
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y }, { x, y }, speed);
+        break;
+      case 'S':  // С
+        drawCircleAng({ x + height / 2, y + lenght / 2 }, height / 2, 45, 270, speed);
+        break;
+      case 'T':  // Т
+        drawLine({ x, y }, { x + height, y }, speed);
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        break;
+      case 'U':  // У
+        drawLine({ x + height, y }, { x, y + lenght }, speed);
+        drawLine({ x + height / 2, y + lenght / 2 }, { x, y }, speed);
+        break;
+      case 'F':  // Ф
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 1 / 4, y }, { x + height * 3 / 4, y }, speed);
+        drawLine({ x + height * 1 / 4, y + lenght / 2 }, { x + height * 3 / 4, y + lenght / 2 }, speed);
+        drawCircleAng({ x + height * 1 / 4, y + lenght - height * 3 / 4 }, height / 4, 90, 180, speed);
+        break;
+      case 'X':  // Х
+        drawLine({ x, y }, { x + height, y + lenght }, speed);
+        drawLine({ x + height, y }, { x, y + lenght }, speed);
+        break;
+      case 'C':  // Ц
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y });
+        upBrush();
+        motors.goToPoint({ x + height, y + lenght });
+        downBrush();
+        motors.goToPoint({ x + height + height / 4, y + lenght });
+        motors.goToPoint({ x + height + height / 4, y + lenght + lenght / 3 });
+        upBrush();
+        break;
+      case 'H':  //Ч
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        drawCircleAng({ x + height / 2, y }, height / 2, 90, 90, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x + height, y + lenght / 2 }, speed);
+        break;
+      case 'W':  // Ш
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y });
+        upBrush();
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        break;
+      case 'Q':  // Щ
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y });
+        upBrush();
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        motors.goToPoint({ x + height, y + lenght });
+        downBrush();
+        motors.goToPoint({ x + height + height / 4, y + lenght });
+        motors.goToPoint({ x + height + height / 4, y + lenght + lenght / 3 });
+        upBrush();
+        break;
+      case '+':  // Ъ
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        drawLine({ x, y }, { x - height / 4, y });
+        break;
+      case '`':  //Ы
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4 - 2, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        break;
+      case '*':  //Ь
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        break;
+      case '=':  //Э
+        drawCircleAng({ x + height / 2, y + lenght / 2 }, height / 2, 270 - 45, 270, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        break;
+      case '/':  //Ю
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y + lenght / 2 }, { x + height / 4, y + lenght / 2 }, speed);
+        drawCircle({ x + height * 3 / 4, y + lenght / 2 }, height / 2, speed);
+        break;
+      case 'Y':  //Я
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x + height / 4, y + lenght / 2 }, speed);
+        drawCircleAng({ x + height / 4, y + lenght - height * 3 / 4 }, height / 4, 90, 180, speed);
+        drawLine({ x + height, y }, { x + height / 4, y }, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x, y + lenght }, speed);
+        break;
+      case '1':
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        break;
+      case '2':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        upBrush();
+        break;
+      case '3':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        upBrush();
+        break;
+      case '4':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght });
+        upBrush();
+        break;
+      case '5':
+        motors.goToPoint({ x + height, y });
+        downBrush();
+        motors.goToPoint({ x, y });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        upBrush();
+        break;
+      case '6':
+        motors.goToPoint({ x + height, y });
+        downBrush();
+        motors.goToPoint({ x, y });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x, y + lenght / 2 });
+        upBrush();
+        break;
+      case '7':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght });
+        upBrush();
+        break;
+      case '8':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x, y });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        upBrush();
+        break;
+      case '9':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x, y });
+        upBrush();
+        drawLine({ x + height, y + lenght / 2 }, { x + height, y + lenght }, speed);
+        drawLine({ x + height, y + lenght }, { x, y + lenght }, speed);
+        break;
+      case '0':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x, y });
+        upBrush();
+        break;
+      case ' ':
+        break;
+      case '-':
+        drawLine({x, y + lenght / 2}, {x + height, y + lenght / 2});
+    }
+  }
+}
+void Paint::writeTextMirror(String string, int lenght, int height, Point posUP, int speed = 3000) {
+  Point startPos = posUP;
+
+  for (int i = 0; i < string.length(); i++) {
+    int x = startPos.x + i * (height + 10);
+    int y = startPos.y;
+
+    switch (string[i]) {
+      case 'A':  //А
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x + (int)(0.5 * height), y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        drawLine({ x + (height / 4), y + lenght / 2 }, { x + height * 3 / 4, y + lenght / 2 }, speed);
+        break;
+
+      case 'B':  //Б
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        upBrush();
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        break;
+
+      case 'V':  //В
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y }, { x, y }, speed);
+        break;
+      case 'G':  //Г
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        upBrush();
+        break;
+      case 'D':  //Д
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x + (int)(0.5 * height), y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        drawLine({ x, y + lenght }, { x + height, y + lenght });
+
+        motors.goToPoint({ x + height, y + lenght });
+        downBrush();
+        motors.goToPoint({ x + height + height / 4, y + lenght });
+        motors.goToPoint({ x + height + height / 4, y + lenght + lenght / 3 });
+        upBrush();
+
+        motors.goToPoint({ x, y + lenght });
+        downBrush();
+        motors.goToPoint({ x - height / 4, y + lenght });
+        motors.goToPoint({ x - height / 4, y + lenght + lenght / 3 });
+        upBrush();
+        break;
+      case 'E':  //E
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        upBrush();
+        drawLine({ x, y + lenght / 2 }, { x + height, y + lenght / 2 }, speed);
+        drawLine({ x, y + lenght }, { x + height, y + lenght }, speed);
+        break;
+      case 'J':  //Ж
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        drawLine({ x, y }, { x + height / 2, y + lenght / 2 }, speed);
+        drawLine({ x + height / 2, y + lenght / 2 }, { x, y + lenght }, speed);
+        drawLine({ x + height, y }, { x + height / 2, y + lenght / 2 }, speed);
+        drawLine({ x + height / 2, y + lenght / 2 }, { x + height, y + lenght }, speed);
+        break;
+      case 'Z':  //З
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y }, { x, y }, speed);
+        break;
+      case 'I':  // И
+        motors.goToPoint({ x, y }, speed);
+        downBrush();
+        motors.goToPoint({ x, y + lenght }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        break;
+      case 'K':  // К
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y + height / 2 }, { x + height, y + lenght }, speed);
+        drawLine({ x, y + height / 2 }, { x + height, y }, speed);
+        break;
+      case 'L':  // Л
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x + (int)(0.5 * height), y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        break;
+      case 'M':  // М
+        motors.goToPoint({ x, y + lenght }, speed);
+        downBrush();
+        motors.goToPoint({ x, y }, speed);
+        motors.goToPoint({ x + height / 2, y + lenght / 2 }, speed);
+        motors.goToPoint({ x + height, y }, speed);
+        motors.goToPoint({ x + height, y + lenght }, speed);
+        upBrush();
+        break;
+      case 'N':  // Н
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y + lenght / 2 }, { x + height, y + lenght / 2 }, speed);
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        break;
+      case 'O':  // О
+        drawCircle({ x + height / 2, y + height / 2 }, height / 2, speed);
+        break;
+      case 'P':  // П
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y }, { x + height, y }, speed);
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        break;
+      case 'R':  // Р
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y }, { x, y }, speed);
+        break;
+      case 'S':  // С
+        drawCircleAng({ x + height / 2, y + lenght / 2 }, height / 2, 45, 270, speed);
+        break;
+      case 'T':  // Т
+        drawLine({ x, y }, { x + height, y }, speed);
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        break;
+      case 'U':  // У
+        drawLine({ x + height, y }, { x, y + lenght }, speed);
+        drawLine({ x + height / 2, y + lenght / 2 }, { x, y }, speed);
+        break;
+      case 'F':  // Ф
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height * 3 / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 1 / 4, y }, { x + height * 3 / 4, y }, speed);
+        drawLine({ x + height * 1 / 4, y + lenght / 2 }, { x + height * 3 / 4, y + lenght / 2 }, speed);
+        drawCircleAng({ x + height * 1 / 4, y + lenght - height * 3 / 4 }, height / 4, 90, 180, speed);
+        break;
+      case 'X':  // Х
+        drawLine({ x, y }, { x + height, y + lenght }, speed);
+        drawLine({ x + height, y }, { x, y + lenght }, speed);
+        break;
+      case 'C':  // Ц
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y });
+        upBrush();
+        motors.goToPoint({ x + height, y + lenght });
+        downBrush();
+        motors.goToPoint({ x + height + height / 4, y + lenght });
+        motors.goToPoint({ x + height + height / 4, y + lenght + lenght / 3 });
+        upBrush();
+        break;
+      case 'H':  //Ч
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        drawCircleAng({ x + height / 2, y }, height / 2, 90, 90, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x + height, y + lenght / 2 }, speed);
+        break;
+      case 'W':  // Ш
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y });
+        upBrush();
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        break;
+      case 'Q':  // Щ
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y });
+        upBrush();
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        motors.goToPoint({ x + height, y + lenght });
+        downBrush();
+        motors.goToPoint({ x + height + height / 4, y + lenght });
+        motors.goToPoint({ x + height + height / 4, y + lenght + lenght / 3 });
+        upBrush();
+        break;
+      case '+':  // Ъ
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        drawLine({ x, y }, { x - height / 4, y });
+        break;
+      case '`':  //Ы
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4 - 2, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        break;
+      case '*':  //Ь
+        drawLine({ x, y + lenght }, { x, y }, speed);
+        drawCircleAng({ x + height * 3 / 4, y + lenght - height / 4 }, height / 4, 270, 180, speed);
+        drawLine({ x + height * 3 / 4, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        drawLine({ x + height * 3 / 4, y + lenght }, { x, y + lenght }, speed);
+        break;
+      case '=':  //Э
+        drawCircleAng({ x + height / 2, y + lenght / 2 }, height / 2, 270 - 45, 270, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x, y + lenght / 2 }, speed);
+        break;
+      case '/':  //Ю
+        drawLine({ x, y }, { x, y + lenght }, speed);
+        drawLine({ x, y + lenght / 2 }, { x + height / 4, y + lenght / 2 }, speed);
+        drawCircle({ x + height * 3 / 4, y + lenght / 2 }, height / 2, speed);
+        break;
+      case 'Y':  //Я
+        drawLine({ x + height, y }, { x + height, y + lenght }, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x + height / 4, y + lenght / 2 }, speed);
+        drawCircleAng({ x + height / 4, y + lenght - height * 3 / 4 }, height / 4, 90, 180, speed);
+        drawLine({ x + height, y }, { x + height / 4, y }, speed);
+        drawLine({ x + height, y + lenght / 2 }, { x, y + lenght }, speed);
+        break;
+      case '1':
+        drawLine({ x + height / 2, y }, { x + height / 2, y + lenght }, speed);
+        break;
+      case '2':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        upBrush();
+        break;
+      case '3':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        upBrush();
+        break;
+      case '4':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght });
+        upBrush();
+        break;
+      case '5':
+        motors.goToPoint({ x + height, y });
+        downBrush();
+        motors.goToPoint({ x, y });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        upBrush();
+        break;
+      case '6':
+        motors.goToPoint({ x + height, y });
+        downBrush();
+        motors.goToPoint({ x, y });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x, y + lenght / 2 });
+        upBrush();
+        break;
+      case '7':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght });
+        upBrush();
+        break;
+      case '8':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x, y });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        upBrush();
+        break;
+      case '9':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght / 2 });
+        motors.goToPoint({ x, y + lenght / 2 });
+        motors.goToPoint({ x, y });
+        upBrush();
+        drawLine({ x + height, y + lenght / 2 }, { x + height, y + lenght }, speed);
+        drawLine({ x + height, y + lenght }, { x, y + lenght }, speed);
+        break;
+      case '0':
+        motors.goToPoint({ x, y });
+        downBrush();
+        motors.goToPoint({ x + height, y });
+        motors.goToPoint({ x + height, y + lenght });
+        motors.goToPoint({ x, y + lenght });
+        motors.goToPoint({ x, y });
+        upBrush();
+        break;
+      case ' ':
+        break;
+      case '-':
+        drawLine({x, y + lenght / 2}, {x + height, y + lenght / 2});
+    }
+  }
 }
 void Paint::goingFirst(int speed) {
   motors.goToPoint({ 50, 0 }, 5000);

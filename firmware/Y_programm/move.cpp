@@ -1,21 +1,20 @@
 #include "allclass.h"
 
 void Motor::goToPoint(Point pos, int maxSpeed) {
+
   targetPos = pos;
 
-  int distance = abs(targetPos.x - nowPos.x);
-  int ydist = abs(targetPos.y - nowPos.y);
+  float dxmm = targetPos.x - nowPos.x;
+  float dymm = targetPos.y - nowPos.y;
 
-  distance = stepsperone * (distance / len);
-  ydist = stepsperone * (ydist / (12.15 * PI));
-  //ydist /= 0.75;
-
-  Serial.println(ydist);
+  long distance = labs(lround(stepsperone * (dxmm / len)));
+  long ydist = labs(lround(stepsperone * (dymm / (12.15 * PI))));
+  ydist = lround((double)ydist / 1.075);
 
   if (distance == 0 && ydist == 0)
     return;
 
-  if (targetPos.x > nowPos.x) {
+  if (dxmm > 0) {
     digitalWrite(DIRPIN, FORWARD);
     digitalWrite(DIRPIN2, FORWARD2);
   } else {
@@ -23,75 +22,65 @@ void Motor::goToPoint(Point pos, int maxSpeed) {
     digitalWrite(DIRPIN2, !FORWARD2);
   }
 
-  if (targetPos.y > nowPos.y) {
+  if (dymm > 0)
     digitalWrite(DIRPIN3, FORWARD);
-  } else {
+  else
     digitalWrite(DIRPIN3, !FORWARD);
-  }
 
-  int razgonDist = distance / 1.2;
+  long dx = distance;
+  long dy = ydist;
 
-  timestep = 800;
-  int timestepY = 1000000 / maxSpeed;
-  stepsGo = 0;
-  int stepsGoY = 0;
+  long err = dx - dy;
+  long e2;
 
-  int minTimeStep = 1000000 / maxSpeed;
-  if (minTimeStep < 20)
-    minTimeStep = 120;
+  long stepsGo = 0;
+  long stepsGoY = 0;
 
-  if (distance < 20) {
-    razgonDist = 0;
-    timestep = minTimeStep;
-  }
+  int timestep = 1000000 / maxSpeed;
+  if (timestep < 120) timestep = 120;
 
-  float yPerX = 0;
-  if (distance > 0) {
-    yPerX = (float)ydist / distance;
-  }
-  float yProgress = 0;
+  while (stepsGo < dx || stepsGoY < dy) {
 
-  while (stepsGo < distance) {
-    disp->pause();
-    //encodercount = enc.getEnc();
+    bool stepX = false;
+    bool stepY = false;
 
-    digitalWrite(STEPPIN, HIGH);
-    digitalWrite(STEPPIN2, HIGH);
-    delayMicroseconds(timestep);
-    digitalWrite(STEPPIN, LOW);
-    digitalWrite(STEPPIN2, LOW);
-    delayMicroseconds(timestep);
+    e2 = 2 * err;
 
-    //Serial.println(encodercount);
-    //if (encodercount > 0)
-    stepsGo++;
-    yProgress += yPerX;
+    if (e2 > -dy && stepsGo < dx) {
+      err -= dy;
+      stepX = true;
+      stepsGo++;
+    }
 
-    while (yProgress >= 1 && stepsGoY < ydist) {
-      digitalWrite(STEPPIN3, HIGH);
-      delayMicroseconds(timestepY);
-      digitalWrite(STEPPIN3, LOW);
+    if (e2 < dx && stepsGoY < dy) {
+      err += dx;
+      stepY = true;
       stepsGoY++;
-      yProgress--;
     }
 
-    if (razgonDist > 0) {
-      if (stepsGo < razgonDist && timestep > minTimeStep) {
-        timestep -= acceleration;
-        if (timestep < minTimeStep)
-          timestep = minTimeStep;
-      } else if (stepsGo >= (distance - razgonDist) && timestep < 2000) {
-        timestep += acceleration;
-      }
+    if (stepX) {
+      digitalWrite(STEPPIN, HIGH);
+      digitalWrite(STEPPIN2, HIGH);
     }
-  }
 
-  while (stepsGoY < ydist) {
+    if (stepY) {
       digitalWrite(STEPPIN3, HIGH);
-      delayMicroseconds(timestepY);
+    }
+
+    delayMicroseconds(timestep);
+
+    if (stepX) {
+      digitalWrite(STEPPIN, LOW);
+      digitalWrite(STEPPIN2, LOW);
+    }
+
+    if (stepY) {
       digitalWrite(STEPPIN3, LOW);
-      stepsGoY ++;
+    }
+
+    delayMicroseconds(timestep);
   }
+
   nowPos = targetPos;
 }
 void Motor::setStart(Point set) {

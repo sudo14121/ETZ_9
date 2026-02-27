@@ -86,7 +86,7 @@ private:
 };
 
 struct Point {
-  int x, y;
+  float x, y;
 };
 
 class Motor {
@@ -192,7 +192,8 @@ public:
   void drawMnogo(Point centre, int sides, int lengh, int speed = 3000);
   void drawTriangle(Point p1, Point p2, Point p3, int speed = 3000);
   void drawRectangle(Point start, int weight, int height, int speed = 3000);
-  void drawStar(Point centre, int radius, int points, int speed);
+  void drawStar(Point centre, int radius, int points, int speed = 3000);
+  void writeText(String string, int lenght, int height, Point posUP, int speed = 3000);
   
 private:
   int STEP, DIR;
