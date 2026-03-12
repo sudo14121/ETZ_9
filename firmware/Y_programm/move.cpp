@@ -1,20 +1,15 @@
 #include "allclass.h"
 
-void Motor::goToPoint(Point pos, int maxSpeed) {
-
+void Motor::goToPoint(Point pos, int maxSpeedX = 3000, int maxSpeedY = 31000) {
   targetPos = pos;
 
-  float dxmm = targetPos.x - nowPos.x;
-  float dymm = targetPos.y - nowPos.y;
+  long dx = labs(lround(stepsperone * ((targetPos.x - nowPos.x) / len)));
+  long dy = labs(lround(stepsperone * ((targetPos.y - nowPos.y) / (12.15 * PI))));
+  dy = lround((double)dy / 1.075);
 
-  long distance = labs(lround(stepsperone * (dxmm / len)));
-  long ydist = labs(lround(stepsperone * (dymm / (12.15 * PI))));
-  ydist = lround((double)ydist / 1.075);
+  if (dx == 0 && dy == 0) return;
 
-  if (distance == 0 && ydist == 0)
-    return;
-
-  if (dxmm > 0) {
+  if (targetPos.x - nowPos.x > 0) {
     digitalWrite(DIRPIN, FORWARD);
     digitalWrite(DIRPIN2, FORWARD2);
   } else {
@@ -22,67 +17,46 @@ void Motor::goToPoint(Point pos, int maxSpeed) {
     digitalWrite(DIRPIN2, !FORWARD2);
   }
 
-  if (dymm > 0)
+  if (targetPos.y - nowPos.y > 0) {
     digitalWrite(DIRPIN3, FORWARD);
-  else
+  } else {
     digitalWrite(DIRPIN3, !FORWARD);
+  }
 
-  long dx = distance;
-  long dy = ydist;
+  int tX = max(1000000 / min(maxSpeedX, 5000), 150);
+  int tY = max(1000000 / min(maxSpeedY, 5000), 20);
 
-  long err = dx - dy;
-  long e2;
+  long sX = 0;
+  long sY = 0;
 
-  long stepsGo = 0;
-  long stepsGoY = 0;
+  unsigned long lastX = micros();
+  unsigned long lastY = micros();
 
-  int timestep = 1000000 / maxSpeed;
-  if (timestep < 120) timestep = 120;
+  while (sX < dx || sY < dy) {
+    unsigned long now = micros();
 
-  while (stepsGo < dx || stepsGoY < dy) {
-
-    bool stepX = false;
-    bool stepY = false;
-
-    e2 = 2 * err;
-
-    if (e2 > -dy && stepsGo < dx) {
-      err -= dy;
-      stepX = true;
-      stepsGo++;
-    }
-
-    if (e2 < dx && stepsGoY < dy) {
-      err += dx;
-      stepY = true;
-      stepsGoY++;
-    }
-
-    if (stepX) {
+    if (sX < dx && now - lastX >= tX) {
       digitalWrite(STEPPIN, HIGH);
       digitalWrite(STEPPIN2, HIGH);
-    }
-
-    if (stepY) {
-      digitalWrite(STEPPIN3, HIGH);
-    }
-
-    delayMicroseconds(timestep);
-
-    if (stepX) {
+      delayMicroseconds(5);
       digitalWrite(STEPPIN, LOW);
       digitalWrite(STEPPIN2, LOW);
+      sX++;
+      lastX = now;
     }
 
-    if (stepY) {
+    if (sY < dy && now - lastY >= tY) {
+      digitalWrite(STEPPIN3, HIGH);
+      delayMicroseconds(5);
       digitalWrite(STEPPIN3, LOW);
+      sY++;
+      lastY = now;
     }
-
-    delayMicroseconds(timestep);
   }
 
   nowPos = targetPos;
 }
+
 void Motor::setStart(Point set) {
   nowPos = set;
 }

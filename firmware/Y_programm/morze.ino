@@ -18,7 +18,7 @@ void input_morze() {
         delay(150);
       }
     }
-  
+
     current_state = digitalRead(DIGIT);
     if (current_state == 1 && last_state == 0) {
       times[i] = millis() - timer;

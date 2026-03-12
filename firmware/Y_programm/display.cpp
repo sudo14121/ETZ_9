@@ -46,7 +46,7 @@ int OLEDMenu::getSelected() {
   return temp;
 }
 
-int OLEDMenu::getSelectedByLED() {;
+int OLEDMenu::getSelectedByLED() {
   return selected;
 }
 

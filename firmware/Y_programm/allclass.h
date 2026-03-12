@@ -85,10 +85,22 @@ private:
   volatile int count;
 };
 
+///////POINT/////////
 struct Point {
   float x, y;
 };
-
+/////////////////////////////////
+struct TWOFLOAT {
+  float y1;
+  float y2;
+};
+/////////////UART//////////
+union FloatConverter {
+  float f;
+  uint8_t b[4];
+};
+///////////////////////////
+//////////////////////////////////
 class Motor {
 public:
   Motor() {
@@ -109,7 +121,7 @@ public:
     FORWARD2 = forward2;
     disp = display;
   }
-  void goToPoint(Point pos, int maxSpeed = 3000);
+  void goToPoint(Point pos, int maxSpeedX = 3000, int maxSpeedY = 31000);
   void setStart(Point set);
   void StepperInit();
   Point getPos();
@@ -149,6 +161,9 @@ public:
   void calibr(Motor& c);
   bool ishereblack();
   void newpos();
+  TWOFLOAT give_data_number();
+  void data_four_num();
+  void writeUart(float value);
 
 private:
   int pinLeft, pinRight;
@@ -193,8 +208,8 @@ public:
   void drawTriangle(Point p1, Point p2, Point p3, int speed = 3000);
   void drawRectangle(Point start, int weight, int height, int speed = 3000);
   void drawStar(Point centre, int radius, int points, int speed = 3000);
-  void writeText(String string, int lenght, int height, Point posUP, int speed = 3000);
-  
+  void writeText(String string, int lenght, int height, Point posUP, int speed = 3000, bool mirrorX = false, bool mirrorY = false);
+  void foundDot();
 private:
   int STEP, DIR;
   int SERVO;
