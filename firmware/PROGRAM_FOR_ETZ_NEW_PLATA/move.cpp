@@ -3,7 +3,6 @@
 void Motor::goToPoint(Point pos, int maxSpeedX = 150, int maxSpeedY = 200) {
   maxSpeedX = abs(round(stepsperone * (maxSpeedX / len)));
   maxSpeedY = abs(round(stepsperone * (maxSpeedY / (12.15 * PI))));
-  maxSpeedY = round(double(maxSpeedY) / 1.075);
   targetPos = pos;
 
   float dxmm = targetPos.x - nowPos.x;
@@ -109,9 +108,7 @@ void Motor::goToPoint(Point pos, int maxSpeedX = 150, int maxSpeedY = 200) {
 }
 
 void Motor::goToPointSlow(Point pos, int maxSpeed = 250) {
-  maxSpeedX = abs(round(stepsperone * (maxSpeedX / len)));
-  maxSpeedY = abs(round(stepsperone * (maxSpeedY / (12.15 * PI))));
-  maxSpeedY = round(double(maxSpeedY) / 1.075);
+  maxSpeed = abs(round(stepsperone * (maxSpeed / len)));
   targetPos = pos;
 
   float dxmm = targetPos.x - nowPos.x;
