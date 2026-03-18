@@ -20,8 +20,8 @@
 #define OLED_DC 24
 #define OLED_CS 23
 #define OLED_RESET 25
-
 #define black 840
+#define blackblack 900
 
 class OLEDMenu {
 public:
@@ -55,6 +55,7 @@ public:
   void marvel();
   void start();
   void pause();
+  void acumnegodai();
 
 private:
   Adafruit_SSD1306* display;
@@ -167,6 +168,7 @@ public:
   TWOFLOAT give_data_number();
   void data_four_num();
   void writeUart(float value);
+  float outVoltage();
 
 private:
   int pinLeft, pinRight;
@@ -209,10 +211,19 @@ public:
   void drawCircleAng(Point centre, int radius, double startAngle, double angleDegrees, int speed = 3000);
   void drawMnogo(Point centre, int sides, int lengh, int speed = 3000);
   void drawTriangle(Point p1, Point p2, Point p3, int speed = 3000);
-  void drawRectangle(Point start, int weight, int height, int speed = 3000);
+  void drawRectangle(Point start, int weight, int height, float angleDeg, int speed = 3000);
   void drawStar(Point centre, int radius, int points, int speed = 3000);
   void writeText(String string, int lenght, int height, Point posUP, int speed = 3000, bool mirrorX = false, bool mirrorY = false);
   void foundDot();
+  void drawSpiral(float centerX, float centerY, float gustota, int turns);
+  void drawElips(Point centre, int a, int b, int speed);
+  void drawHurt(Point start, int koef, int speed = 200);
+  void sinus(int leny, int lenx, Point centre, float period);
+  void drawLisa(Point start, int koef, int speed = 200);
+  void drawLineAngle(Point start, float angleDeg, int length, int speed = 200);
+  void shtrixLine(Point start, int len, int lenBtw, int count, float angleDeg, int speed = 200);
+  void shrixRect(Point start, int weight, int height, int, int speed = 200);
+  void parabola(Point centre, int leny, int lenx, float a, float b, float c, int speed = 200);
 private:
   int STEP, DIR;
   int SERVO;

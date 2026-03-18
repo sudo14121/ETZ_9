@@ -193,7 +193,7 @@ public:
   }
   void seventh() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
-    robot.goingStartPos(2000);
+    robot.goingStartPos(200);
     robot.drawLine({ 40, 90 }, { 40, 90 + 40 });
     robot.drawDot({ 40, 50 + 40 });
     robot.drawCircle({ 40, 90 }, 40);
@@ -205,8 +205,8 @@ public:
   }
   void nineth() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
-    // robot.goingStartPos(2000);
-    // robot.drawRectangle({ 60, 60 }, 80, 5, 2100);
+    // robot.goingStartPos(200);
+    // robot.drawRectangle({ 60, 60 }, 80, 5, 210);
     // robot.drawTriangle({ 70, 0 }, { 80, 100 }, { 0, 110 });
     robot.drawStar({ 50, 50 }, 20, 5, 120);
   }
@@ -305,8 +305,13 @@ public:
   }
   void fifteen() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
+    //robot.drawLine({20, 20}, {50, 50}, 200);
+    //robot.drawLineAngle({20, 20}, 50, 70, 150);
+    //robot.shtrixLine({50, 50}, 10, 5, 3, 20, 120);
+    //robot.drawRectangle({100, 100}, 50, 20, 100, 100);
+    robot.parabola({50, 50}, 100, 100, 0.5, 5, 3, 120);
   }
-  void sixteen() { ////////////////////////////////////////////////////////////////////////ТЕСТОВОЕ ЗАДАНИЕ
+  void sixteen() {  ////////////////////////////////////////////////////////////////////////ТЕСТОВОЕ ЗАДАНИЕ
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
     digitalWrite(33, 1);
     robot.goingStartPos(200);
@@ -317,9 +322,15 @@ public:
   }
   void seventeen() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
-  }
-  void eightteen() {
+    // robot.goingStartPos(200);
+    // robot.drawSpiral(100, 60, 1, 3);
+    // robot.backzone(200);
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
+    robot.goingStartPos(200);
+    //robot.drawElips({50, 70}, 10, 20, 200);
+    //robot.drawHurt({80, 90}, 1);
+    robot.sinus(50, 100, {0, 80}, 3);
+    robot.backzone(200);
   }
   void calibr() {
     robot.calibr();
@@ -365,7 +376,7 @@ void setup() {
 }
 
 void loop() {
-
+  static bool fl = 1;
   // if (True) {
   //   if (menu.getSelectedByLED() == 0)
   //     FastLED.showColor(CRGB::Red);
@@ -392,13 +403,21 @@ void loop() {
 
   if (!digitalRead(18) && !one) one = 1;
 
-  menu.update();
-  int temp = menu.getSelected();
-  tasks.doing(temp);
+  if (sens.outVoltage() > 14.4) {
+    menu.update();
+    int temp = menu.getSelected();
+    tasks.doing(temp);
+  } else {
+    if (fl) {
+      menu.acumnegodai();
+      fl = 0;
+    }
+  }
+
 
   smart_delay();
-  //Serial.println(one);
-  Serial.println(analogRead(A0));
+  //Serial.println(analogRead(A0));
+  //Serial.println(sens.outVoltage());
 }
 
 void smart_delay() {

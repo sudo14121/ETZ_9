@@ -11,6 +11,10 @@ uint8_t getCRC8(uint8_t* data, uint8_t len) {
   return crc;
 }
 
+float fmap(float x, float in_min, float in_max, float out_min, float out_max) {
+  return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+}
+
 //////////////////////////
 void Sensors::initSensors() {
   pinMode(pinLeft, INPUT);
@@ -57,7 +61,7 @@ void Sensors::yCalibr(Motor& c) {
 }
 
 bool Sensors::ishereblack() {
-  if (analogRead(pinLeft) > black) {
+  if (analogRead(pinLeft) > blackblack) {
     return 1;
   }
   return 0;
@@ -115,4 +119,9 @@ void Sensors::writeUart(float value) {
 }
 
 void Sensors::data_four_num() {
+}
+
+float Sensors::outVoltage()
+{
+  return fmap(analogRead(A7), 0, 980, 0.0, 16.8);
 }

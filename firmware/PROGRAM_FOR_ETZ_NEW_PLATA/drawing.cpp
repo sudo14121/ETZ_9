@@ -62,6 +62,34 @@ void Paint::drawLine(Point start, Point finish, int speed) {
     }
   }
 }
+
+Point getEndPoint(Point start, float angleDeg, int length) {
+  float angleRad = angleDeg * 3.14159 / 180.0;
+  Point end;
+  end.x = start.x + length * cos(angleRad);
+  end.y = start.y + length * sin(angleRad);
+  return end;
+}
+void Paint::drawLineAngle(Point start, float angleDeg, int length, int speed) {
+  Point finish = getEndPoint(start, angleDeg, length);
+
+  Point now_position = motors.getPos();
+  int dist1 = sqrt(pow(now_position.x - start.x, 2) + pow(now_position.y - start.y, 2));
+  int dist2 = sqrt(pow(now_position.x - finish.x, 2) + pow(now_position.y - finish.y, 2));
+
+  if (dist2 < dist1) {
+    motors.goToPoint(finish, speed);
+    downBrush();
+    motors.goToPoint(start, speed);
+    upBrush();
+  } else {
+    motors.goToPoint(start, speed);
+    downBrush();
+    motors.goToPoint(finish, speed);
+    upBrush();
+  }
+}
+
 void Paint::drawDot(Point pos, int speed) {
   motors.goToPoint(pos, speed);
 
@@ -83,18 +111,11 @@ void Paint::drawDots(Point pos, int lenBetweenDots, int countDots, int speed) {
 void Paint::drawCircle(Point centre, int radius, int speed) {
   motors.goToPoint({ centre.x + radius, centre.y }, speed);
   downBrush();
-
-  float prevX = centre.x + radius;
-  float prevY = centre.y;
-
   for (float theta = 1; theta <= 360; theta += 1) {
     float newX = centre.x + radius * cos(theta * M_PI / 180.0);
     float newY = centre.y + radius * sin(theta * M_PI / 180.0);
 
     motors.goToPoint({ newX, newY }, speed);
-
-    prevX = newX;
-    prevY = newY;
   }
 
   upBrush();
@@ -141,13 +162,22 @@ void Paint::drawTriangle(Point p1, Point p2, Point p3, int speed) {
   motors.goToPoint(p1, speed);
   upBrush();
 }
-void Paint::drawRectangle(Point start, int weight, int height, int speed) {
-  motors.goToPoint(start, speed);
+void Paint::drawRectangle(Point start, int weight, int height, float angleDeg, int speed) {
+  float rad = angleDeg * M_PI / 180.0;
+  float c = cos(rad);
+  float s = sin(rad);
+
+  Point p1 = start;
+  Point p2 = { start.x + weight * c, start.y + weight * s };
+  Point p3 = { p2.x - height * s, p2.y + height * c };
+  Point p4 = { start.x - height * s, start.y + height * c };
+
+  motors.goToPoint(p1, speed);
   downBrush();
-  motors.goToPointSlow({ start.x + weight, start.y }, speed);
-  motors.goToPointSlow({ start.x + weight, start.y - height }, speed);
-  motors.goToPointSlow({ start.x, start.y - height }, speed);
-  motors.goToPointSlow({ start.x, start.y }, speed);
+  motors.goToPointSlow(p2, speed);
+  motors.goToPointSlow(p3, speed);
+  motors.goToPointSlow(p4, speed);
+  motors.goToPointSlow(p1, speed);
   upBrush();
 }
 void Paint::drawStar(Point centre, int radius, int points, int speed) {
@@ -651,13 +681,13 @@ void Paint::goingSecond(int speed) {
   motors.goToPoint({ 80, 0 }, 5000);
 }
 void Paint::backzone(int speed) {
-  motors.goToPoint({ -40, 0 }, speed);
+  motors.goToPoint({ -30, 0 }, speed);
 }
 void Paint::calibr() {
   sens.calibr(motors);
   Serial.println(EEPROM.read(0) * 4);
   Serial.println(EEPROM.read(1) * 4);
-  motors.goToPoint({ 20, 0 }, 2500);
+  motors.goToPoint({ 20, 0 }, 200);
 }
 void Paint::testsens() {
   sens.newpos();
@@ -759,7 +789,7 @@ void Paint::foundDot() {
   float angle = atan2(pos2.y - pos1.y, pos2.x - pos1.x) - atan2(70.0, 50.0);
   Point ex = { cos(angle), sin(angle) };
   Point ey = { -sin(angle), cos(angle) };
-  Point offset = {0, 0};
+  Point offset = { 0, 0 };
   Point pos3 = { cx + ex.x * 35 + ey.x * 45 + offset.x, cy + ex.y * 35 + ey.y * 45 + offset.y };
   Point pos4 = { cx - ex.x * 35 + ey.x * 45 + offset.x, cy - ex.y * 35 + ey.y * 45 + offset.y };
   Point pos5 = { cx - ex.x * 35 - ey.x * 45 + offset.x, cy - ex.y * 35 - ey.y * 45 + offset.y };
@@ -770,6 +800,139 @@ void Paint::foundDot() {
   drawLine(pos5, pos6);
   drawLine(pos6, pos3);
 }
+void Paint::drawSpiral(float centerX, float centerY, float gustota, int turns) {
+  Point p;
+  float maxTheta = 2 * PI * turns;
+  p.x = centerX + gustota * 0 * cos(0);
+  p.y = centerY + gustota * 0 * sin(0);
+
+  motors.goToPoint(p);
+
+  downBrush();
+  for (float theta = 0.02; theta <= maxTheta; theta += 0.02) {
+    float r = gustota * theta;
+
+    p.x = centerX + r * cos(theta);
+    p.y = centerY + r * sin(theta);
+
+    motors.goToPoint(p);
+  }
+  upBrush();
+}
+
+void Paint::drawElips(Point centre, int a, int b, int speed) {
+  //sqrt(x) / sqrt(a) + sqrt(y) / sqrt(b) = 1;
+  motors.goToPoint({ centre.x + a, centre.y }, speed);
+  downBrush();
+
+  for (float theta = 1; theta <= 360; theta += 1) {
+    float newX = centre.x + a * cos(theta * M_PI / 180.0);
+    float newY = centre.y + b * sin(theta * M_PI / 180.0);
+
+    motors.goToPoint({ newX, newY }, speed);
+  }
+
+  upBrush();
+}
+
+void Paint::drawHurt(Point start, int koef, int speed = 200) {
+  bool flag = 1;
+  for (float theta = 0; theta < 2 * PI; theta += 0.02) {
+    float x = koef * 16 * pow(sin(theta), 3);
+    float y = koef * 13 * cos(theta) - koef * 5 * cos(2 * theta) - koef * 2 * cos(3 * theta) - koef * cos(4 * theta);
+
+    motors.goToPoint({ start.x + x, start.y + y }, speed);
+    if (flag) {
+      downBrush();
+      flag = 0;
+    }
+  }
+  upBrush();
+}
+
+void Paint::drawLisa(Point start, int koef, int speed = 200) {
+  bool flag = 1;
+  for (float theta = 0; theta < 2 * PI; theta += 0.02) {
+    float x = koef * 16 * sin(theta);
+    float y = koef * 13 * cos(theta) - koef * 5 * cos(2 * theta) - koef * 2 * cos(3 * theta) - koef * cos(4 * theta);
+
+    motors.goToPoint({ start.x + x, start.y + y }, speed);
+    if (flag) {
+      downBrush();
+      flag = 0;
+    }
+  }
+  upBrush();
+}
+
+void Paint::shtrixLine(Point start, int len, int lenBtw, int count, float angleDeg, int speed = 200) {
+  float rad = angleDeg * M_PI / 180.0;
+
+  float cosS = cos(rad);
+  float sinN = sin(rad);
+
+  motors.goToPoint(start, speed);
+
+  for (int i = 0; i < count; i++) {
+    Point end;
+    end.x = start.x + len * cosS;
+    end.y = start.y + len * sinN;
+    drawLine(start, end, speed);
+    start.x = end.x + lenBtw * cosS;
+    start.y = end.y + lenBtw * sinN;
+    motors.goToPoint(start, speed);
+  }
+}
+void Paint::shrixRect(Point start, int weight, int height, int, int speed = 200) {
+  motors.goToPoint(start, speed);
+  downBrush();
+  motors.goToPointSlow({ start.x + weight, start.y }, speed);
+  motors.goToPointSlow({ start.x + weight, start.y - height }, speed);
+  motors.goToPointSlow({ start.x, start.y - height }, speed);
+  motors.goToPointSlow({ start.x, start.y }, speed);
+  upBrush();
+}
+
+void Paint::sinus(int leny, int lenx, Point centre, float period) {
+  drawLine({ centre.x, centre.y - leny }, { centre.x, centre.y + leny }, 200);
+  drawLine({ centre.x, centre.y }, { centre.x + lenx, centre.y }, 110);
+  bool flag = 1;
+
+  for (float x = 0; x <= lenx; x += 1) {
+    float rad = (x / lenx) * 2 * PI * period;
+
+    float y = leny * sin(rad);
+
+    motors.goToPoint({ centre.x + x, centre.y + y }, 110);
+    if (flag) {
+      downBrush();
+      flag = 0;
+    }
+  }
+  upBrush();
+}
+
+void Paint::parabola(Point centre, int leny, int lenx, float a, float b, float c, int speed = 200) {
+    drawLine({ centre.x, centre.y - leny }, { centre.x, centre.y + leny }, 200);
+    drawLine({ centre.x - lenx, centre.y }, { centre.x + lenx, centre.y }, 110);
+    
+    float maxY = 0;
+    for (float x = -lenx; x <= lenx; x += 1) {
+        float y = a * x * x + b * x + c;
+        if (abs(y) > maxY) maxY = abs(y);
+    }
+    float scale = leny / maxY;
+    downBrush();
+    for (float x = -lenx; x <= lenx; x += 1) {
+        float y = a * x * x + b * x + c;
+        int screenX = centre.x + x;
+        int screenY = centre.y - y * scale;
+        motors.goToPoint({ screenX, screenY }, speed);
+    }
+    upBrush();
+}
+/////x = 16 * sin³(t)  Формула для сердца
+////y = 13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t)
 /*  case 'А': code = ".-"; break;
     case 'Б': code = "-..."; break;
     case 'В': code = ".--"; break;

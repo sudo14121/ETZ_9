@@ -49,6 +49,7 @@ void Motor::goToPoint(Point pos, int maxSpeedX = 150, int maxSpeedY = 200) {
   unsigned long lastStep = micros();
 
   while (stepsGo < dx || stepsGoY < dy) {
+    disp->pause();
     unsigned long now = micros();
 
     if (stepsGo < accelSteps) {
@@ -147,7 +148,7 @@ void Motor::goToPointSlow(Point pos, int maxSpeed = 250) {
   if (timestep < 120) timestep = 120;
 
   while (stepsGo < dx || stepsGoY < dy) {
-
+    disp->pause();
     bool stepX = false;
     bool stepY = false;
 
