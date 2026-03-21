@@ -305,11 +305,16 @@ public:
   }
   void fifteen() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
+    robot.goingStartPos(200);
     //robot.drawLine({20, 20}, {50, 50}, 200);
     //robot.drawLineAngle({20, 20}, 50, 70, 150);
     //robot.shtrixLine({50, 50}, 10, 5, 3, 20, 120);
     //robot.drawRectangle({100, 100}, 50, 20, 100, 100);
-    robot.parabola({50, 50}, 100, 100, 0.5, 5, 3, 120);
+    robot.parabola({ 50, 50 }, 100, 100, 0.5, 5, 3, 120);
+    robot.shtrixRect({ 20, 20 }, 50, 70, 2, 120);
+    robot.cosinus(50, 50, {200, 50}, 4);
+
+    robot.backzone();
   }
   void sixteen() {  ////////////////////////////////////////////////////////////////////////ТЕСТОВОЕ ЗАДАНИЕ
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
@@ -329,7 +334,7 @@ public:
     robot.goingStartPos(200);
     //robot.drawElips({50, 70}, 10, 20, 200);
     //robot.drawHurt({80, 90}, 1);
-    robot.sinus(50, 100, {0, 80}, 3);
+    robot.sinus(50, 100, { 0, 80 }, 3);
     robot.backzone(200);
   }
   void calibr() {

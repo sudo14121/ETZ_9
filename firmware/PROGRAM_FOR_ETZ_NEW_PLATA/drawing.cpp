@@ -227,7 +227,7 @@ void Paint::goingStartPos(int speed) {
 
   motors.goToPoint({ 0, 0 });
 }
-void Paint::writeText(String string, int lenght, int height, Point posUP, int speed = 3000, bool mirrorX = false, bool mirrorY = false) {
+void Paint::writeText(String string, int lenght, int height, Point posUP, int speed = 200, bool mirrorX = false, bool mirrorY = false) {
   Point startPos = posUP;
   int x = startPos.x, y = startPos.y;
 
@@ -883,14 +883,21 @@ void Paint::shtrixLine(Point start, int len, int lenBtw, int count, float angleD
     motors.goToPoint(start, speed);
   }
 }
-void Paint::shrixRect(Point start, int weight, int height, int, int speed = 200) {
-  motors.goToPoint(start, speed);
-  downBrush();
-  motors.goToPointSlow({ start.x + weight, start.y }, speed);
-  motors.goToPointSlow({ start.x + weight, start.y - height }, speed);
-  motors.goToPointSlow({ start.x, start.y - height }, speed);
-  motors.goToPointSlow({ start.x, start.y }, speed);
-  upBrush();
+void Paint::shtrixRect(Point start, int width, int height, int step, int speed) {
+  float diagAngle = atan2(height, width);
+  float cosA = cos(diagAngle);
+  float sinA = sin(diagAngle);
+
+  float diagLength = sqrt(width * width + height * height);
+
+  Point center = { start.x + width / 2, start.y - height / 2 };
+
+  for (float offset = -diagLength; offset <= diagLength; offset += step) {
+    Point p1 = { center.x + offset * (-sinA), center.y + offset * cosA };
+    Point p2 = { p1.x + diagLength * cosA, p1.y + diagLength * sinA };
+
+    drawLine(p1, p2, speed);
+  }
 }
 
 void Paint::sinus(int leny, int lenx, Point centre, float period) {
@@ -912,24 +919,61 @@ void Paint::sinus(int leny, int lenx, Point centre, float period) {
   upBrush();
 }
 
+void Paint::cosinus(int leny, int lenx, Point centre, float period) {
+  drawLine({ centre.x, centre.y - leny }, { centre.x, centre.y + leny }, 200);
+  drawLine({ centre.x, centre.y }, { centre.x + lenx, centre.y }, 110);
+  bool flag = 1;
+
+  for (float x = 0; x <= lenx; x += 1) {
+    float rad = (x / lenx) * 2 * PI * period;
+
+    float y = leny * cos(rad);
+
+    motors.goToPoint({ centre.x + x, centre.y + y }, 110);
+    if (flag) {
+      downBrush();
+      flag = 0;
+    }
+  }
+  upBrush();
+}
+
 void Paint::parabola(Point centre, int leny, int lenx, float a, float b, float c, int speed = 200) {
-    drawLine({ centre.x, centre.y - leny }, { centre.x, centre.y + leny }, 200);
-    drawLine({ centre.x - lenx, centre.y }, { centre.x + lenx, centre.y }, 110);
+  drawLine({ centre.x, centre.y - leny }, { centre.x, centre.y + leny }, 200);
+  drawLine({ centre.x - lenx, centre.y }, { centre.x + lenx, centre.y }, 110);
+
+  float maxY = 0;
+  for (float x = -lenx; x <= lenx; x += 1) {
+    float y = a * x * x + b * x + c;
+    if (abs(y) > maxY) maxY = abs(y);
+  }
+  float scale = leny / maxY;
+  downBrush();
+  for (float x = -lenx; x <= lenx; x += 1) {
+    float y = a * x * x + b * x + c;
+    int screenX = centre.x + x;
+    int screenY = centre.y - y * scale;
+    motors.goToPoint({ screenX, screenY }, speed);
+  }
+  upBrush();
+}
+
+void Paint::shtrixRectTwoCorns(Point topLeft, Point bottomRight, int step, int speed) {
+    int w = bottomRight.x - topLeft.x;
+    int h = topLeft.y - bottomRight.y;
     
-    float maxY = 0;
-    for (float x = -lenx; x <= lenx; x += 1) {
-        float y = a * x * x + b * x + c;
-        if (abs(y) > maxY) maxY = abs(y);
+    float diagAngle = atan2(h, w);
+    float cosA = cos(diagAngle);
+    float sinA = sin(diagAngle);
+    float diagLen = sqrt(w*w + h*h);
+    
+    Point center = {topLeft.x + w/2, topLeft.y - h/2};
+    
+    for (float off = -diagLen; off <= diagLen; off += step) {
+        Point p1 = {center.x + off * (-sinA), center.y + off * cosA};
+        Point p2 = {p1.x + diagLen * cosA, p1.y + diagLen * sinA};
+        drawLine(p1, p2, speed);
     }
-    float scale = leny / maxY;
-    downBrush();
-    for (float x = -lenx; x <= lenx; x += 1) {
-        float y = a * x * x + b * x + c;
-        int screenX = centre.x + x;
-        int screenY = centre.y - y * scale;
-        motors.goToPoint({ screenX, screenY }, speed);
-    }
-    upBrush();
 }
 /////x = 16 * sin³(t)  Формула для сердца
 ////y = 13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t)
