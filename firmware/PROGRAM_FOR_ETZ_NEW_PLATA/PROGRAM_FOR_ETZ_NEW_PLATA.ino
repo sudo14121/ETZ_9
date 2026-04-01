@@ -206,14 +206,14 @@ public:
   void nineth() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
     // robot.goingStartPos(200);
-    // robot.drawRectangle({ 60, 60 }, 80, 5, 210);
+    // robot.drawRectangle({ 60, 60 }, 80, 5, 210);*
     // robot.drawTriangle({ 70, 0 }, { 80, 100 }, { 0, 110 });
     robot.drawStar({ 50, 50 }, 20, 5, 120);
   }
   void tenth() {
     ///////////////УЧИТЫВАТЬ ТОЛЩИНУ ПЕРА!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!///////////////////
     robot.goingStartPos(120);
-    robot.writeText("NAVI", 20, 20, { 20, 20 }, 1000, true, true);
+    robot.writeText("NAVI", 20, 20, { 20, 20 }, 100, true, true);
     //robot.writeText("S II", 20, 20, {0, 30});
   }
   void eleven() {

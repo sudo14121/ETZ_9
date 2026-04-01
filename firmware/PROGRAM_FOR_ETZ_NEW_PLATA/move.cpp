@@ -40,7 +40,7 @@ void Motor::goToPoint(Point pos, int maxSpeedX = 150, int maxSpeedY = 200) {
   int minDelay = 1000000 / maxSpeedX;
   if (minDelay < 120) minDelay = 120;
   int startDelay = 900;
-  int accel = 5;
+  int accel = 3;
 
   long accelSteps = dx / 4;
   long decelStart = dx - accelSteps;
